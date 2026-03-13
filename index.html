@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You 🌸</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blush:    #ffd6e7;
+      --rose:     #ff9bb3;
+      --deep:     #e0647e;
+      --petal:    #ffe8f0;
+      --white:    #ffffff;
+      --text:     #8b3a52;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #fff0f5 0%, #ffe4ee 40%, #ffd6e7 100%);
+      font-family: 'Lato', sans-serif;
+      cursor: none;
+    }
+
+    /* ─── Custom cursor ─────────────────────────────── */
+    #cursor {
+      position: fixed; width: 18px; height: 18px;
+      background: var(--rose); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform .15s ease, background .2s;
+      mix-blend-mode: multiply;
+    }
+    #cursor.big { transform: translate(-50%,-50%) scale(2.5); background: var(--deep); }
+
+    /* ─── Floating petals BG ────────────────────────── */
+    #petal-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .bg-petal {
+      position: absolute;
+      font-size: clamp(12px, 2vw, 22px);
+      animation: floatUp linear infinite;
+      opacity: 0;
+      user-select: none;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0; }
+      10%  { opacity: .6; }
+      90%  { opacity: .4; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ─── Stage ─────────────────────────────────────── */
+    #stage {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      width: 100vw; height: 100vh;
+      gap: 2rem;
+    }
+
+    /* ─── Label above heart ─────────────────────────── */
+    .entry-label {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.1rem, 4vw, 1.7rem);
+      color: var(--text);
+      opacity: 0;
+      animation: fadeSlideDown .9s ease .4s forwards;
+      letter-spacing: .05em;
+    }
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── 3-D CSS Heart ─────────────────────────────── */
+    #heart-wrap {
+      position: relative;
+      width: clamp(160px, 40vw, 260px);
+      height: clamp(160px, 40vw, 260px);
+      cursor: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .heart-3d {
+      position: relative;
+      width: 100%; height: 100%;
+      filter: drop-shadow(0 12px 32px rgba(255,100,140,.45));
+      animation: heartPulse 1.6s ease-in-out infinite;
+      transition: filter .2s;
+    }
+    .heart-3d:hover { filter: drop-shadow(0 18px 48px rgba(255,80,130,.65)); }
+    #heart-wrap:active .heart-3d { animation: heartBeat .25s ease; }
+
+    @keyframes heartPulse {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.07); }
+    }
+    @keyframes heartBeat {
+      0%  { transform: scale(1); }
+      40% { transform: scale(1.18); }
+      100%{ transform: scale(1); }
+    }
+
+    .heart-3d svg { width: 100%; height: 100%; }
+
+    /* ─── Hint text ─────────────────────────────────── */
+    .hint {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(.85rem, 3vw, 1.1rem);
+      color: var(--rose);
+      letter-spacing: .1em;
+      opacity: 0;
+      animation: fadeSlideDown .9s ease 1.1s forwards, hintBlink 2.2s ease 2s infinite;
+    }
+    @keyframes hintBlink {
+      0%,100% { opacity: .8; }
+      50%      { opacity: .3; }
+    }
+
+    /* ─── Particle explosion ────────────────────────── */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: clamp(14px, 3vw, 26px);
+      z-index: 500;
+      animation: particleFly var(--dur, .9s) ease-out forwards;
+      transform-origin: center;
+    }
+    @keyframes particleFly {
+      0%   { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(var(--rot)); opacity: 0; }
+    }
+
+    /* ─── Page-out overlay ──────────────────────────── */
+    #overlay {
+      position: fixed; inset: 0; z-index: 800;
+      background: radial-gradient(circle at center, var(--rose) 0%, var(--blush) 100%);
+      transform: scale(0); border-radius: 50%;
+      transition: transform .7s cubic-bezier(.55,.05,.1,1), border-radius .7s;
+      pointer-events: none;
+    }
+    #overlay.expand {
+      transform: scale(4);
+      border-radius: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="petal-bg"></div>
+<div id="overlay"></div>
+
+<section id="stage">
+  <p class="entry-label">✨ tap to open something special ✨</p>
+
+  <div id="heart-wrap" title="Click me!">
+    <div class="heart-3d">
+      <!-- Layered SVG heart for 3-D feel -->
+      <svg viewBox="0 0 200 185" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Shadow / depth layer -->
+        <path d="M100 175 C60 145 10 115 10 68 C10 38 30 18 55 18 C72 18 88 28 100 42 C112 28 128 18 145 18 C170 18 190 38 190 68 C190 115 140 145 100 175Z"
+              fill="#e05070" transform="translate(4,8)" opacity=".35"/>
+        <!-- Mid layer -->
+        <path d="M100 175 C60 145 10 115 10 68 C10 38 30 18 55 18 C72 18 88 28 100 42 C112 28 128 18 145 18 C170 18 190 38 190 68 C190 115 140 145 100 175Z"
+              fill="#f07090" transform="translate(2,4)" opacity=".5"/>
+        <!-- Base fill -->
+        <path id="heart-main"
+              d="M100 175 C60 145 10 115 10 68 C10 38 30 18 55 18 C72 18 88 28 100 42 C112 28 128 18 145 18 C170 18 190 38 190 68 C190 115 140 145 100 175Z"
+              fill="url(#hgrad)"/>
+        <!-- Gloss highlight -->
+        <ellipse cx="72" cy="58" rx="22" ry="14" fill="white" opacity=".22" transform="rotate(-30,72,58)"/>
+        <defs>
+          <linearGradient id="hgrad" x1="50" y1="18" x2="150" y2="175" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ff7aaa"/>
+            <stop offset="50%" stop-color="#ff4d80"/>
+            <stop offset="100%" stop-color="#cc2255"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  </div>
+
+  <p class="hint">~ click the heart ~</p>
+</section>
+
+<script>
+  /* ── cursor ───────────────────────────────────────── */
+  const cur = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX + 'px';
+    cur.style.top  = e.clientY + 'px';
+  });
+  document.querySelectorAll('#heart-wrap, .hint').forEach(el => {
+    el.addEventListener('mouseenter', () => cur.classList.add('big'));
+    el.addEventListener('mouseleave', () => cur.classList.remove('big'));
+  });
+
+  /* ── floating petals ──────────────────────────────── */
+  const petalBg  = document.getElementById('petal-bg');
+  const symbols  = ['🌸','🌷','💮','🪷','✿','❀','🌺','💕'];
+  function spawnBgPetal() {
+    const el = document.createElement('span');
+    el.className = 'bg-petal';
+    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    el.style.left     = Math.random() * 100 + 'vw';
+    el.style.fontSize = (Math.random() * 14 + 10) + 'px';
+    const dur = Math.random() * 10 + 10;
+    el.style.animationDuration  = dur + 's';
+    el.style.animationDelay     = (Math.random() * 8) + 's';
+    petalBg.appendChild(el);
+    setTimeout(() => el.remove(), (dur + 8) * 1000);
+  }
+  for (let i = 0; i < 18; i++) spawnBgPetal();
+  setInterval(spawnBgPetal, 1200);
+
+  /* ── particle explosion ───────────────────────────── */
+  function explode(cx, cy) {
+    const emojis = ['💖','💗','💓','💝','🌸','✨','💕','🥰','🌷','💞'];
+    for (let i = 0; i < 36; i++) {
+      const p   = document.createElement('span');
+      p.className = 'particle';
+      p.textContent = emojis[i % emojis.length];
+      const ang = (i / 36) * Math.PI * 2;
+      const r   = 120 + Math.random() * 180;
+      p.style.setProperty('--tx', Math.cos(ang) * r + 'px');
+      p.style.setProperty('--ty', Math.sin(ang) * r + 'px');
+      p.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      p.style.setProperty('--dur', (.5 + Math.random() * .7) + 's');
+      p.style.left = cx + 'px';
+      p.style.top  = cy + 'px';
+      document.body.appendChild(p);
+      p.addEventListener('animationend', () => p.remove());
+    }
+  }
+
+  /* ── click heart → navigate ───────────────────────── */
+  document.getElementById('heart-wrap').addEventListener('click', e => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const cx   = rect.left + rect.width  / 2;
+    const cy   = rect.top  + rect.height / 2;
+    explode(cx, cy);
+
+    // play tiny audio blip via Web Audio
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + .15);
+      gain.gain.setValueAtTime(.2, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .4);
+      osc.start(); osc.stop(ctx.currentTime + .4);
+    } catch(_){}
+
+    setTimeout(() => {
+      document.getElementById('overlay').classList.add('expand');
+    }, 400);
+    setTimeout(() => {
+      window.location.href = 'gallery.html';
+    }, 1100);
+  });
+</script>
+</body>
+</html>
